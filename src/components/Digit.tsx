@@ -143,3 +143,4 @@ export function Digit({ number, position, rotation, isSelected }: DigitProps) {
     </group>
   );
 }
+

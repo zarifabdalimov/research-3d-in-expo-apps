@@ -28,9 +28,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 20,
     paddingHorizontal: 10,
-    backgroundColor: "#0f0f1e",
+    backgroundColor: "#f5f5f5",
     borderTopWidth: 1,
-    borderTopColor: "#2a2a3e",
+    borderTopColor: "#e0e0e0",
   },
   button: {
     width: 50,

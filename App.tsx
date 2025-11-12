@@ -19,10 +19,23 @@ export default function App() {
   return (
     <View style={styles.container}>
       <View style={styles.canvas} {...panResponder.panHandlers}>
-        <Canvas camera={{ position: [0, 0, 5], fov: 75 }}>
-          <ambientLight intensity={0.5} />
-          <directionalLight position={[10, 10, 5]} intensity={1} />
-          <pointLight position={[-10, -10, -10]} intensity={0.5} />
+        <Canvas
+          camera={{ position: [0, 0, 5], fov: 75 }}
+          shadows
+        >
+          <ambientLight intensity={0.6} />
+          <directionalLight
+            position={[10, 10, 5]}
+            intensity={1.5}
+            shadow-mapSize-width={2048}
+            shadow-mapSize-height={2048}
+            shadow-camera-far={50}
+            shadow-camera-left={-10}
+            shadow-camera-right={10}
+            shadow-camera-top={10}
+            shadow-camera-bottom={-10}
+          />
+          <pointLight position={[-10, -10, -10]} intensity={0.3} />
 
           <InteractiveCube
             selectedFace={selectedFace}
@@ -45,7 +58,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#1a1a2e",
+    backgroundColor: "#ffffff",
   },
   canvas: {
     flex: 1,

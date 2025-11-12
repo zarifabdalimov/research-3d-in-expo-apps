@@ -30,8 +30,6 @@ export function InteractiveCube({
     return MATERIAL_COLORS.map((color) => {
       return new MeshStandardMaterial({
         color,
-        metalness: 0.3,
-        roughness: 0.4,
         side: DoubleSide,
       });
     });
