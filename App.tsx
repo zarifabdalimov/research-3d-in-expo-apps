@@ -1,11 +1,43 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { Canvas } from "@react-three/fiber";
+import { View, StyleSheet } from "react-native";
+import { InteractiveCube } from "./src/components/InteractiveCube";
+import { CameraController } from "./src/components/CameraController";
+import { FaceButtons } from "./src/components/FaceButtons";
+import { useCubeInteraction } from "./src/hooks/useCubeInteraction";
 
 export default function App() {
+  const {
+    rotation,
+    distance,
+    targetRotation,
+    selectedFace,
+    panResponder,
+    goToFace,
+    handleFaceClick,
+  } = useCubeInteraction();
+
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
+      <View style={styles.canvas} {...panResponder.panHandlers}>
+        <Canvas camera={{ position: [0, 0, 5], fov: 75 }}>
+          <ambientLight intensity={0.5} />
+          <directionalLight position={[10, 10, 5]} intensity={1} />
+          <pointLight position={[-10, -10, -10]} intensity={0.5} />
+
+          <InteractiveCube
+            selectedFace={selectedFace}
+            onFaceClick={handleFaceClick}
+          />
+
+          <CameraController
+            rotation={rotation}
+            distance={distance}
+            targetRotation={targetRotation}
+          />
+        </Canvas>
+      </View>
+
+      <FaceButtons onFacePress={goToFace} />
     </View>
   );
 }
@@ -13,8 +45,9 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#1a1a2e",
+  },
+  canvas: {
+    flex: 1,
   },
 });
