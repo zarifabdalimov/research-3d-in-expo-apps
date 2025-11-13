@@ -33,7 +33,7 @@ export function useCubeInteraction() {
   const gestureStartRotation = useRef({ x: 0, y: 0 });
   const gestureStartDistance = useRef(5);
   const initialPinchDistance = useRef<number | null>(null);
-  const animationTimeoutRef = useRef<number | null>(null);
+  const animationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const goToFace = (faceNumber: 1 | 2 | 3 | 4 | 5 | 6) => {
     // Cancel any previous animation timeout
