@@ -1,31 +1,31 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useRef } from "react";
+import { MutableRefObject, useRef } from "react";
 import { Vector3 } from "three";
 
 interface CameraControllerProps {
-  rotation: { x: number; y: number };
-  distance: number;
-  targetRotation: { x: number; y: number } | null;
+  rotationRef: MutableRefObject<{ x: number; y: number }>;
+  distanceRef: MutableRefObject<number>;
+  targetRotationRef: MutableRefObject<{ x: number; y: number } | null>;
 }
 
 export function CameraController({
-  rotation,
-  distance,
-  targetRotation,
+  rotationRef,
+  distanceRef,
+  targetRotationRef,
 }: CameraControllerProps) {
   const { camera } = useThree();
-  const currentRotation = useRef({ x: rotation.x, y: rotation.y });
+  const currentRotation = useRef({ x: 0, y: 0 });
 
   useFrame(() => {
     // Smoothly animate to target rotation if set
-    if (targetRotation) {
+    if (targetRotationRef.current) {
       currentRotation.current.x +=
-        (targetRotation.x - currentRotation.current.x) * 0.1;
+        (targetRotationRef.current.x - currentRotation.current.x) * 0.1;
       currentRotation.current.y +=
-        (targetRotation.y - currentRotation.current.y) * 0.1;
+        (targetRotationRef.current.y - currentRotation.current.y) * 0.1;
     } else {
-      currentRotation.current.x = rotation.x;
-      currentRotation.current.y = rotation.y;
+      currentRotation.current.x = rotationRef.current.x;
+      currentRotation.current.y = rotationRef.current.y;
     }
 
     // Clamp vertical rotation to prevent gimbal lock
@@ -42,9 +42,9 @@ export function CameraController({
     const theta = currentRotation.current.y;
 
     // Calculate position using proper spherical coordinates
-    const x = distance * Math.sin(phi) * Math.sin(theta);
-    const y = distance * Math.cos(phi);
-    const z = distance * Math.sin(phi) * Math.cos(theta);
+    const x = distanceRef.current * Math.sin(phi) * Math.sin(theta);
+    const y = distanceRef.current * Math.cos(phi);
+    const z = distanceRef.current * Math.sin(phi) * Math.cos(theta);
 
     camera.position.set(x, y, z);
     camera.lookAt(new Vector3(0, 0, 0));

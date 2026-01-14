@@ -20,16 +20,13 @@ const faceRotations: FaceRotations = {
 };
 
 export function useCubeInteraction() {
-  const [rotation, setRotation] = useState({ x: 0, y: 0 });
-  const [distance, setDistance] = useState(5);
-  const [targetRotation, setTargetRotation] = useState<{
-    x: number;
-    y: number;
-  } | null>(null);
+  // Use refs for real-time camera control to avoid re-renders
+  const rotationRef = useRef({ x: 0, y: 0 });
+  const distanceRef = useRef(5);
+  const targetRotationRef = useRef<{ x: number; y: number } | null>(null);
+  
   const [selectedFace, setSelectedFace] = useState<number | null>(null);
 
-  const currentRotation = useRef({ x: 0, y: 0 });
-  const currentDistance = useRef(5);
   const gestureStartRotation = useRef({ x: 0, y: 0 });
   const gestureStartDistance = useRef(5);
   const initialPinchDistance = useRef<number | null>(null);
@@ -42,13 +39,12 @@ export function useCubeInteraction() {
     }
 
     setSelectedFace(faceNumber);
-    setTargetRotation(faceRotations[faceNumber]);
-    currentRotation.current = faceRotations[faceNumber];
+    targetRotationRef.current = faceRotations[faceNumber];
+    rotationRef.current = faceRotations[faceNumber];
 
     // Clear target after animation completes
     animationTimeoutRef.current = setTimeout(() => {
-      setRotation(faceRotations[faceNumber]);
-      setTargetRotation(null);
+      targetRotationRef.current = null;
       animationTimeoutRef.current = null;
     }, 1000);
   };
@@ -64,9 +60,9 @@ export function useCubeInteraction() {
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
         // Store current rotation and distance when touch starts
-        gestureStartRotation.current = { ...currentRotation.current };
-        gestureStartDistance.current = currentDistance.current;
-        setTargetRotation(null); // Cancel any ongoing animation
+        gestureStartRotation.current = { ...rotationRef.current };
+        gestureStartDistance.current = distanceRef.current;
+        targetRotationRef.current = null; // Cancel any ongoing animation
       },
       onPanResponderMove: (event, gestureState) => {
         // Single touch - rotate camera around cube
@@ -83,8 +79,8 @@ export function useCubeInteraction() {
             x: clampedX,
             y: gestureStartRotation.current.y - gestureState.dx * 0.005,
           };
-          currentRotation.current = newRotation;
-          setRotation(newRotation);
+          rotationRef.current = newRotation;
+          // Removed setRotation to prevent re-renders during drag
         }
         // Two touches - pinch to zoom
         else if (event.nativeEvent.touches.length === 2) {
@@ -101,8 +97,8 @@ export function useCubeInteraction() {
             const scale = initialPinchDistance.current / touchDistance;
             const newDistance = gestureStartDistance.current * scale;
             const clampedDistance = Math.max(2, Math.min(10, newDistance));
-            currentDistance.current = clampedDistance;
-            setDistance(clampedDistance);
+            distanceRef.current = clampedDistance;
+            // Removed setDistance to prevent re-renders during pinch
           }
         }
       },
@@ -114,9 +110,9 @@ export function useCubeInteraction() {
   ).current;
 
   return {
-    rotation,
-    distance,
-    targetRotation,
+    rotationRef,
+    distanceRef,
+    targetRotationRef,
     selectedFace,
     panResponder,
     goToFace,
